@@ -26,7 +26,6 @@ def ask_choice(a, options):
         choice = ask_int(">>> ")
     return options[choice]
 
-# ---------- Classes ----------
 class Warehouse:
     # create a warehouse with its data
     def __init__(self, warehouse_id, name, capacity, current_load):
@@ -41,8 +40,8 @@ class Warehouse:
 
 
 class Vehicle:
-    rate = 100                     # price per km (children change it)
-    label = "Vehicle"              # name of the type (children change it)
+    rate = 100                    
+    label = "Vehicle"             
     def __init__(self, vehicle_id, capacity, status, max_distance):
         self.vehicle_id = vehicle_id
         self.capacity = capacity
@@ -86,7 +85,6 @@ class Van(Vehicle):
             cost *= 1.2
         return cost
     
-    # overriding: parent text + one more line
     def __str__(self):
         return super().__str__() + f"\nRefrigerated: {'Yes' if self.refrigerated else 'No'}"
 
@@ -96,8 +94,8 @@ class Shipment:
         self.shipment_id = shipment_id
         self.weight = weight
         self.distance = distance
-        self.warehouse = warehouse         # Warehouse object
-        self.vehicle = vehicle             # Vehicle object, or None if not loaded
+        self.warehouse = warehouse         
+        self.vehicle = vehicle             
         self.cost = cost
         self.status = status
 
@@ -114,7 +112,7 @@ class Shipment:
             return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nWarehouse: {self.warehouse.name}\nVehicle: Not loaded yet\n{self.cost}\nStatus: {self.status}"    
         return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nWarehouse: {self.warehouse.name}\n{self.vehicle.label} ID: {self.vehicle.vehicle_id}\n{self.cost}\nStatus: {self.status}"
 
-# ---------- Start data (dictionaries: id -> object) ----------
+
 # number -> class, used when the user adds a vehicle
 vehicle_types = {1: Truck, 2: Van}
 
@@ -140,7 +138,7 @@ shipments = {
 }
 
 
-# ---------- Warehouse functions ----------
+
 # create a new warehouse and save it in the dictionary
 def add_warehouse():
     warehouse_id = ask_int("Enter warehouse ID: ")
@@ -161,7 +159,7 @@ def show_warehouses():
     return "\n\n".join(str(w) for w in warehouses.values())
 
 
-# ---------- Vehicle functions ----------
+
 # ask an ID until the vehicle exists, return the vehicle object
 def find_vehicle(vehicle_id):
     vehicle_id = ask_int(vehicle_id)
@@ -295,7 +293,7 @@ def show_shipments():
         return "No shipments yet"
     return "\n\n".join(str(s) for s in shipments.values())
 
-# ---------- Main program ----------
+
 menu = """\nLogistics Management
 1. Add shipment
 2. Load shipment
