@@ -1,9 +1,6 @@
-# ---------- Status dictionaries ----------
-# number -> text. The user chooses a number, the program uses the text.
 vehicle_statuses = {1: "Available", 2: "Loaded", 3: "On road"}
 shipment_status = {1: "Created", 2: "In transit", 3: "Delivered"}
 
-# ---------- Helper functions for input ----------
 # ask a whole positive number, repeat until the input is correct
 def ask_int(a):
     while True:
