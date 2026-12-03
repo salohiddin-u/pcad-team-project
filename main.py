@@ -176,7 +176,11 @@ def add_vehicle():
 
     max_distance = ask_int("Enter max distance: ")
 
-    vehicle = vehicle_type(vehicle_id, capacity, vehicle_statuses[1], max_distance)
+    if vehicle_type == Van:
+        refrigerated = ask_choice("Refrigerated?\n1. Yes\n2. No\n>>> ", {1: True, 2: False})
+        vehicle = Van(vehicle_id, capacity, vehicle_statuses[1], max_distance, refrigerated)
+    else:
+        vehicle = vehicle_type(vehicle_id, capacity, vehicle_statuses[1], max_distance)
     vehicles[vehicle_id] = vehicle
     return vehicle
 
