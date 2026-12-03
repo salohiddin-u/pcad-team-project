@@ -1,7 +1,6 @@
 vehicle_statuses = {1: "Available", 2: "Loaded", 3: "On road"}
 shipment_status = {1: "Created", 2: "In transit", 3: "Delivered"}
 
-# ask a whole positive number, repeat until the input is correct
 def ask_int(a):
     while True:
         value = input(a)
@@ -9,7 +8,6 @@ def ask_int(a):
             return int(value)
         print("Please enter a positive whole number")
 
-# ask a positive decimal number (for example 0.5)
 def ask_float(a):
     while True:
         value = input(a)
@@ -17,8 +15,6 @@ def ask_float(a):
             return float(value)
         print("Please enter a positive number (for example 0.5)")
 
-# ask a number and check that it is one of the keys of the dictionary
-# returns the value from the dictionary
 def ask_choice(a, options):
     choice = ask_int(a)
     while choice not in options:
@@ -27,14 +23,12 @@ def ask_choice(a, options):
     return options[choice]
 
 class Warehouse:
-    # create a warehouse with its data
     def __init__(self, warehouse_id, name, capacity, current_load):
         self.warehouse_id = warehouse_id
         self.name = name
         self.capacity = capacity
         self.current_load = current_load
 
-    # text for print(warehouse)
     def __str__(self):
         return f"Warehouse #{self.warehouse_id}\nName: {self.name}\nCapacity: {self.capacity} tonne\nCurrent load: {self.current_load} tonne"
 
@@ -48,37 +42,30 @@ class Vehicle:
         self.status = status
         self.max_distance = max_distance
 
-    # cost of delivery = distance * price per km
     def calculate_cost(self, distance):
         return distance*self.rate
   
-    # change the status of the vehicle and return a message
     def change_status(self, new_status):
         if new_status == self.status:
             return f"{self.label} ID: {self.vehicle_id} status is already {self.status}"
         self.status = new_status
         return f"{self.label} ID: {self.vehicle_id} status changed to {self.status}"
 
-    # text for print(vehicle)
     def __str__(self):
         return f"{self.label} ID: {self.vehicle_id}\nCapacity: {self.capacity} tonne\nStatus: {self.status}\nMax distance: {self.max_distance} km"
 
-# child class: a truck has its own price and label
 class Truck(Vehicle):
     rate = 250
     label = "Truck"
 
-# child class: a van can be refrigerated
 class Van(Vehicle):
     rate = 150
     label = "Van"
 
     def __init__(self, vehicle_id, capacity, status, max_distance, refrigerated=False):
-         # super() calls the constructor of the parent class
         super().__init__(vehicle_id, capacity, status, max_distance)
         self.refrigerated = refrigerated
 
-    # overriding: refrigerated vans cost 20% more
     def calculate_cost(self, distance):
         cost = super().calculate_cost(distance)
         if self.refrigerated:
@@ -99,21 +86,18 @@ class Shipment:
         self.cost = cost
         self.status = status
 
-     # change the status of the shipment and return a message
     def change_status(self, new_status):
         if new_status == self.status:
             return f"Shipment #{self.shipment_id} status is already {self.status}"
         self.status = new_status
         return f"Shipment #{self.shipment_id} status changed to {self.status}"
 
-     # text depends on whether the shipment is loaded into a vehicle
     def __str__(self):
         if self.vehicle is None:
             return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nWarehouse: {self.warehouse.name}\nVehicle: Not loaded yet\n{self.cost}\nStatus: {self.status}"    
         return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nWarehouse: {self.warehouse.name}\n{self.vehicle.label} ID: {self.vehicle.vehicle_id}\n{self.cost}\nStatus: {self.status}"
 
 
-# number -> class, used when the user adds a vehicle
 vehicle_types = {1: Truck, 2: Van}
 
 vehicles = {
@@ -139,7 +123,6 @@ shipments = {
 
 
 
-# create a new warehouse and save it in the dictionary
 def add_warehouse():
     warehouse_id = ask_int("Enter warehouse ID: ")
     while warehouse_id in warehouses:
@@ -152,7 +135,6 @@ def add_warehouse():
     warehouses[warehouse_id] = warehouse
     return warehouse
 
-# return text with all warehouses
 def show_warehouses():
     if not warehouses:
         return "No warehouses yet"
@@ -160,23 +142,19 @@ def show_warehouses():
 
 
 
-# ask an ID until the vehicle exists, return the vehicle object
 def find_vehicle(vehicle_id):
     vehicle_id = ask_int(vehicle_id)
     while vehicle_id not in vehicles:
         vehicle_id = ask_int(f"Vehicle #{vehicle_id} is not found\nEnter a valid ID: ")
     return vehicles[vehicle_id]
 
-# show the types and return the chosen class (Truck or Van)
 def ask_vehicle_type():
     t = "\n".join(f"{i}. {v.label}" for i, v in vehicle_types.items()) + "\n>>> "
     return ask_choice("Select type: \n" + t, vehicle_types)
 
-# create a new vehicle and save it in the dictionary
 def add_vehicle():
     vehicle_type = ask_vehicle_type()
     
-    # repeat until the ID is new
     while True:
         vehicle_id = ask_int("Enter Vehicle ID: ")
         if vehicle_id not in vehicles:
@@ -187,12 +165,10 @@ def add_vehicle():
 
     max_distance = ask_int("Enter max distance: ")
   
-    # a new vehicle is always Available
     vehicle = vehicle_type(vehicle_id, capacity, vehicle_statuses[1], max_distance)
     vehicles[vehicle_id] = vehicle
     return vehicle
 
-# calculate the cost for a chosen vehicle and distance
 def calculate_cost():
     vehicle = find_vehicle("Enter vehicle ID: ")
     distance = ask_int("Enter distance: ")
@@ -202,13 +178,11 @@ def calculate_cost():
     cost = vehicle.calculate_cost(distance)
     return cost
 
-# return text with all vehicles
 def show_vehicles():
     if not vehicles:
         return "No vehicles yet"
     return "\n\n".join(str(v) for v in vehicles.values())
 
-# ask an ID until the warehouse exists, return the warehouse object
 def find_warehouse(text):
     warehouse_id = ask_int(text)
     while warehouse_id not in warehouses:
@@ -216,15 +190,12 @@ def find_warehouse(text):
     return warehouses[warehouse_id]
 
 
-# ---------- Shipment functions ----------
-# ask an ID until the shipment exists, return the shipment object
 def find_shipment(text):
     shipment_id = ask_int(text)
     while shipment_id not in shipments:
         shipment_id = ask_int(f"Shipment #{shipment_id} is not found\nEnter a valid ID: ")
     return shipments[shipment_id]
 
-# create a new shipment (not loaded into a vehicle yet)
 def add_shipment():
     shipment_id = ask_int("Enter shipment ID: ")
     while shipment_id in shipments:
@@ -233,7 +204,6 @@ def add_shipment():
 
     warehouse = find_warehouse("Enter warehouse ID: ")
     weight = ask_float("Enter weight (tonne): ")
-     # check free space in the warehouse
     if warehouse.capacity - warehouse.current_load < weight:
         return f"Warehouse {warehouse.name} does not have enough space ({warehouse.capacity - warehouse.current_load} tonne left)"
 
@@ -244,14 +214,12 @@ def add_shipment():
     warehouse.current_load += weight
     return shipment
 
-# put a shipment into a vehicle (all checks first)
 def load_shipment():
     shipment = find_shipment("Enter shipment ID: ")
     if shipment.vehicle is not None:
         return f"Shipment #{shipment.shipment_id} is already loaded into {shipment.vehicle.label} #{shipment.vehicle.vehicle_id}"
 
     vehicle = find_vehicle("Enter vehicle ID: ")
-    # the vehicle must be free, strong enough and able to drive that far
     if vehicle.status != vehicle_statuses[1]:
         return f"{vehicle.label} #{vehicle.vehicle_id} is not available (status: {vehicle.status})"
     if shipment.weight > vehicle.capacity:
@@ -259,13 +227,11 @@ def load_shipment():
     if shipment.distance > vehicle.max_distance:
         return f"Distance {shipment.distance} km exceeds the vehicle's max distance ({vehicle.max_distance} km)"
 
-    # all checks passed: connect shipment and vehicle
     shipment.vehicle = vehicle
     shipment.cost = vehicle.calculate_cost(shipment.distance)
     vehicle.change_status(vehicle_statuses[2])
     return shipment
 
-# change the status of a shipment and update the vehicle and the warehouse
 def change_shipment_status():
     shipment = find_shipment("Enter shipment ID: ")
     print(f"Current status of shipment #{shipment.shipment_id}: {shipment.status}")
@@ -278,7 +244,6 @@ def change_shipment_status():
         return shipment.change_status(new_status)
     result = shipment.change_status(new_status)
     
-    # the vehicle status follows the shipment status
     if new_status == shipment_status[1]:
         shipment.vehicle.change_status(vehicle_statuses[2])
     elif new_status == shipment_status[2]:
@@ -287,7 +252,6 @@ def change_shipment_status():
         shipment.vehicle.change_status(vehicle_statuses[1])
         shipment.warehouse.current_load -= shipment.weight
     return result
-# return text with all shipments
 def show_shipments():
     if not shipments:
         return "No shipments yet"
@@ -307,7 +271,6 @@ menu = """\nLogistics Management
 10. Exit
 >>> """
 
-# the menu repeats until the user chooses 10
 while True:
     choice = ask_int(menu)
 
