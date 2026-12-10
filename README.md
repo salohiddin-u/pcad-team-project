@@ -7,11 +7,11 @@ Team project for the PCAD course. Language: Python.
 
 ## Team
 
-| Name | Part of the project |
-|------|---------------------|
-| Salohiddin Usmonaliyev| Vehicle classes (Vehicle, Truck, Van) |
-| Muxammad Asilov| Shipment class and cost calculation |
-| Muxammad Maxmudov| Warehouse class and main menu |
+| Name | ID |
+|------|----------|
+| Salohiddin Usmonaliyev | B0610078 |
+| Muxammad Asilov| B0610045 |
+| Muxammad Maxmudov| B0610042 |
 
 ## How to run
 
