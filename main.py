@@ -1,9 +1,8 @@
-# statuses we use in the program
 vehicle_statuses = {1: "Available", 2: "Loaded", 3: "On road"}
 shipment_status = {1: "Created", 2: "In transit", 3: "Delivered"}
 
 
-# ask until user write a positive number, q gives None if allowed
+# ask until user write a positive number
 def ask_int(a, allow_quit=False):
     while True:
         value = input(a)
@@ -23,20 +22,30 @@ def ask_choice(a, options):
     return options[choice]
 
 
+# ask till user write y or n
+def ask_yes_no(a):
+    answer = input(a).strip().upper()
+    while answer not in ("Y", "N"):
+        print("Please enter Y or N")
+        answer = input(a).strip().upper()
+    return answer == "Y"
+
+
 class Warehouse:
     def __init__(self, warehouse_id, name, capacity, current_load):
         self.warehouse_id = warehouse_id
         self.name = name
         self.capacity = capacity
-        self.current_load = current_load  # how much tonne inside now
+        self.current_load = current_load
 
     def __str__(self):
         return f"Warehouse #{self.warehouse_id}\nName: {self.name}\nCapacity: {self.capacity} tonne\nCurrent load: {self.current_load} tonne"
 
 
 class Vehicle:
-    rate = 100  # price for 1 km, change in child classes
-    label = "Vehicle"  # name for messages
+    rate = 100
+    label = "Vehicle"
+    refrigerated = False  # only a refrigerated van change this
 
     def __init__(self, vehicle_id, capacity, status, max_distance):
         self.vehicle_id = vehicle_id
@@ -44,7 +53,6 @@ class Vehicle:
         self.status = status
         self.max_distance = max_distance
 
-    # cost is distance x rate
     def calculate_cost(self, distance):
         return distance * self.rate
 
@@ -83,15 +91,16 @@ class Van(Vehicle):
 
 
 class Shipment:
-    def __init__(self, shipment_id, weight, distance, from_warehouse, to_warehouse, vehicle, cost, status):
+    def __init__(self, shipment_id, weight, distance, from_warehouse, to_warehouse, vehicle, cost, status, needs_refrigeration=False):
         self.shipment_id = shipment_id
         self.weight = weight
         self.distance = distance
-        self.from_warehouse = from_warehouse  # where it start
-        self.to_warehouse = to_warehouse  # where it must arrive
-        self.vehicle = vehicle  # vehicle object or None if not loaded yet
+        self.from_warehouse = from_warehouse
+        self.to_warehouse = to_warehouse
+        self.vehicle = vehicle 
         self.cost = cost
         self.status = status
+        self.needs_refrigeration = needs_refrigeration
 
     def change_status(self, new_status):
         if new_status == self.status:
@@ -100,16 +109,13 @@ class Shipment:
         return f"Shipment #{self.shipment_id} status changed to {self.status}"
 
     def __str__(self):
-        # text is different when no vehicle
         if self.vehicle is None:
-            return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nFrom: {self.from_warehouse.name}\nTo: {self.to_warehouse.name}\nVehicle: Not loaded yet\nCost: {self.cost}\nStatus: {self.status}"
-        return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nFrom: {self.from_warehouse.name}\nTo: {self.to_warehouse.name}\n{self.vehicle.label} ID: {self.vehicle.vehicle_id}\nCost: {self.cost}\nStatus: {self.status}"
+            return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nFrom: {self.from_warehouse.name}\nTo: {self.to_warehouse.name}\nVehicle: Not loaded yet\nCost: {self.cost}\nNeeds refrigeration: {'Yes' if self.needs_refrigeration else 'No'}\nStatus: {self.status}"
+        return f"Shipment #{self.shipment_id}\nWeight: {self.weight} tonne\nDistance: {self.distance} km\nFrom: {self.from_warehouse.name}\nTo: {self.to_warehouse.name}\n{self.vehicle.label} ID: {self.vehicle.vehicle_id}\nCost: {self.cost}\nNeeds refrigeration: {'Yes' if self.needs_refrigeration else 'No'}\nStatus: {self.status}"
 
 
-# number in menu -> vehicle class
 vehicle_types = {1: Truck, 2: Van}
 
-# some data to start, saved by id
 vehicles = {
     1: Truck(1, 20, vehicle_statuses[3], 1200),
     2: Truck(2, 15, vehicle_statuses[2], 1000),
@@ -134,12 +140,12 @@ shipments = {
 
 def add_warehouse():
     warehouse_id = ask_int("Enter warehouse ID: ")
-    while warehouse_id in warehouses:  # id cant be same
+    while warehouse_id in warehouses:
         print(f"Warehouse with ID {warehouse_id} already exists")
         warehouse_id = ask_int("Enter warehouse ID: ")
     name = input("Enter warehouse name: ")
     capacity = ask_int("Enter capacity (tonne): ")
-    current_load = 0  # new one is empty
+    current_load = 0
     warehouse = Warehouse(warehouse_id, name, capacity, current_load)
     warehouses[warehouse_id] = warehouse
     return warehouse
@@ -169,7 +175,7 @@ def ask_vehicle_type():
 def add_vehicle():
     vehicle_type = ask_vehicle_type()
 
-    while True:  # id cant be same
+    while True:
         vehicle_id = ask_int("Enter Vehicle ID: ")
         if vehicle_id not in vehicles:
             break
@@ -178,13 +184,8 @@ def add_vehicle():
     capacity = ask_int("Enter the capacity of the vehicle (tonne): ")
     max_distance = ask_int("Enter max distance: ")
 
-    # only van have refrigerated option
     if vehicle_type is Van:
-        is_refrigerated = input("Is Van refrigerated? (Y/N) ").strip().upper()
-        while is_refrigerated not in ("Y", "N"):  # ask again till y or n
-            print("Please enter Y or N")
-            is_refrigerated = input("Is Van refrigerated? (Y/N) ").strip().upper()
-        refrigerated = is_refrigerated == "Y"
+        refrigerated = ask_yes_no("Is Van refrigerated? (Y/N) ")
         vehicle = vehicle_type(vehicle_id, capacity, vehicle_statuses[1], max_distance, refrigerated)
     else:
         vehicle = vehicle_type(vehicle_id, capacity, vehicle_statuses[1], max_distance)
@@ -197,7 +198,7 @@ def calculate_cost():
     if vehicle is None:
         return "Back to the menu"
     distance = ask_int("Enter distance: ")
-    while distance > vehicle.max_distance:  # cant go more than max distance
+    while distance > vehicle.max_distance:
         print(f"Distance must not exceed {vehicle.max_distance} km")
         distance = ask_int("Enter distance: ")
     cost = vehicle.calculate_cost(distance)
@@ -235,7 +236,7 @@ def add_shipment():
     if len(warehouses) < 2:
         return "You need at least 2 warehouses to add a shipment"
     shipment_id = ask_int("Enter shipment ID: ")
-    while shipment_id in shipments:  # id cant be same
+    while shipment_id in shipments:
         print(f"Shipment with ID {shipment_id} already exists")
         shipment_id = ask_int("Enter shipment ID: ")
 
@@ -260,11 +261,12 @@ def add_shipment():
         print("Destination must be different from the source warehouse")
 
     distance = ask_int("Enter distance: ")
+    needs_refrigeration = ask_yes_no("Does the shipment need refrigeration? (Y/N) ")
 
     # new shipment have no vehicle and no cost, status is created
-    shipment = Shipment(shipment_id, weight, distance, from_warehouse, to_warehouse, None, 0, shipment_status[1])
+    shipment = Shipment(shipment_id, weight, distance, from_warehouse, to_warehouse, None, 0, shipment_status[1], needs_refrigeration)
     shipments[shipment_id] = shipment
-    from_warehouse.current_load += weight  # source warehouse now keep this shipment
+    from_warehouse.current_load += weight
     return shipment
 
 
@@ -282,17 +284,19 @@ def load_shipment():
     if vehicle is None:
         return "Back to the menu"
 
-    # vehicle must be free and can carry the shipment
     if vehicle.status != vehicle_statuses[1]:
         return f"{vehicle.label} #{vehicle.vehicle_id} is not available (status: {vehicle.status})"
+    # cold goods can go only in refrigerated van
+    if shipment.needs_refrigeration and not vehicle.refrigerated:
+        return f"Shipment #{shipment.shipment_id} needs refrigeration, but {vehicle.label} #{vehicle.vehicle_id} is not refrigerated"
     if shipment.weight > vehicle.capacity:
         return f"Weight {shipment.weight} tonne exceeds the vehicle's capacity ({vehicle.capacity} tonne)"
     if shipment.distance > vehicle.max_distance:
         return f"Distance {shipment.distance} km exceeds the vehicle's max distance ({vehicle.max_distance} km)"
 
     shipment.vehicle = vehicle
-    shipment.cost = vehicle.calculate_cost(shipment.distance)  # cost count when load
-    vehicle.change_status(vehicle_statuses[2])  # vehicle become loaded
+    shipment.cost = vehicle.calculate_cost(shipment.distance)
+    vehicle.change_status(vehicle_statuses[2])
     return shipment
 
 
@@ -324,8 +328,8 @@ def change_shipment_status():
         shipment.vehicle.change_status(vehicle_statuses[3])  # in transit -> on road
     elif new_status == shipment_status[3]:
         shipment.vehicle.change_status(vehicle_statuses[1])  # delivered -> available again
-        shipment.from_warehouse.current_load -= shipment.weight  # goods leave the source
-        shipment.to_warehouse.current_load += shipment.weight  # and come to destination
+        shipment.from_warehouse.current_load -= shipment.weight
+        shipment.to_warehouse.current_load += shipment.weight
     return result
 
 
@@ -377,7 +381,7 @@ def shipments_menu():
         elif choice == 4:
             print(show_shipments())
         elif choice == 5:
-            break  # return to main menu
+            break
         else:
             print("Invalid choice. Choose from 1 to 5")
 
@@ -422,6 +426,6 @@ while True:
         warehouses_menu()
     elif choice == 4:
         print("Exiting the program")
-        break  # stop the program
+        break
     else:
         print("Invalid choice. Choose from 1 to 4")
